@@ -26,7 +26,7 @@ It is a fork of the MIT-licensed Engram plugin. Upstream remains the source of t
 ## Requirements
 
 - omp 19.2.1 or newer.
-- The Engram server. Install the `engram` binary and put it on `PATH`, or point `ENGRAM_URL` at a server that is already running.
+- The [Engram](https://github.com/Gentleman-Programming/engram) server. Install the `engram` binary and put it on `PATH`, or point `ENGRAM_URL` at a server that is already running.
 
 ## Install
 
