@@ -43,6 +43,80 @@ omp plugin link /path/to/omp-engram
 
 Restart omp afterwards, then call `mem_context` in a new session to confirm the connection.
 
+## Tern widget
+
+Tern keeps its own plugin layer, and this repository ships one: a brain icon in the widget bar carrying the observation count and the latest record's time.
+
+<p>
+  <img src="assets/tern-card.png" alt="The Engram widget's hover card" width="360">
+</p>
+
+```sh
+tern plugin link /path/to/omp-engram/tern
+```
+
+`link` reads the plugin from the checkout, so an edit shows up after `tern plugin reload` instead of a reinstall. `tern plugin list` reports whether it loaded.
+
+### What it shows
+
+| Surface | Content |
+| --- | --- |
+| Widget bar | The brain icon, the observation count, and the latest record's time. |
+| Hover card | A scope switch, the count for that scope, the latest record's title, fields and a short preview, then the earlier records. |
+| Detail pane | Any record's row opens its full content in a split beside the focused pane, rendered as Markdown. |
+| Not running | When no server answers, the card says so and offers a `Start` button that runs `engram run -d`. |
+
+The scope switch is `Project` or `All`. `Project` resolves the focused pane's working directory, so it follows you between windows; hovering the count names the directory it resolved to.
+
+<p>
+  <img src="assets/tern-detail.png" alt="A record's detail pane, opened beside the focused pane" width="760">
+</p>
+
+### Configuration
+
+The widget reads the same variables as the omp plugin, from Tern's own environment:
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `ENGRAM_URL` | unset | Server to read. When unset the widget falls back to `ENGRAM_PORT`. |
+| `ENGRAM_PORT` | `7437` | Port of the local server. |
+| `ENGRAM_BIN` | `engram` | Binary the `Start` button runs. |
+
+It reads over HTTP and never spawns a server of its own. A server that dies with the omp session that owned it leaves the widget reading `Not running` until something starts one.
+
+### Languages
+
+Every string lives in a `tern/locales/<code>.toml` file; `plugin.toml`'s `default_locale` names the fallback. Add another file to add a language.
+
+### Tests
+
+```sh
+tern plugin test tern
+```
+
+`tern/tests/widget.txt` drives the widget, hovers the card, clicks the scope switch, and opens a detail pane, saving a screenshot at each step.
+
+### Demo shots
+
+`tern/demo/` holds the canned observations and the stub server behind the images above, so the widget can be shot without a real Engram server:
+
+```sh
+OUT=.tern-demo && mkdir -p "$OUT"
+bun tern/demo/serve.mjs 7438 &
+echo "plugins load $PWD/tern" > "$OUT/prelude.txt"
+
+ENGRAM_URL=http://127.0.0.1:7438 tern shot --prelude "$OUT/prelude.txt" --out "$OUT" --size 640x880@2 --theme light tern/demo/widget.txt
+ENGRAM_URL=http://127.0.0.1:7438 tern shot --prelude "$OUT/prelude.txt" --out "$OUT" --theme light tern/demo/detail.txt
+```
+
+`serve.mjs` computes every `created_at` at serve time from the record's `age_ms`, so the relative times stay the ones the data names.
+
+The card shot is then cropped to the card and the bar below it, using the `.wgc` rect from its `card.layout.json` expanded by 16px:
+
+```sh
+uv run --with pillow python tern/demo/crop.py "$OUT/widget/card.png" assets/tern-card.png 0 184 328 696 2
+```
+
 ## What it does
 
 - Registers the `mem_*` tools listed below.
