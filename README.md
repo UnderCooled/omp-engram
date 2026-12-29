@@ -34,13 +34,14 @@ It is a fork of the MIT-licensed Engram plugin. Upstream remains the source of t
 omp plugin install github:UnderCooled/omp-engram
 ```
 
-To load a checkout without installing it:
+Or clone and link a checkout. A link reads the working tree directly, so edits show up after a restart instead of a reinstall:
 
 ```sh
-omp --extension /path/to/omp-engram/index.ts
+git clone https://github.com/UnderCooled/omp-engram
+omp plugin link /path/to/omp-engram
 ```
 
-Restart omp after changing the extension. Call `mem_context` in a new session to confirm the connection.
+Restart omp afterwards, then call `mem_context` in a new session to confirm the connection.
 
 ## What it does
 
