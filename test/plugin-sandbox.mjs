@@ -15,7 +15,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 // Everything the extension entry point pulls in at runtime. `@oh-my-pi/pi-coding-agent`
 // is a type-only import and is erased; pi-tui and TypeBox need runtime fixtures.
-const PLUGIN_SOURCES = ["index.ts", "compaction-recovery.ts", "memory-tool-chrome.ts", "private-redaction.ts", "runtime-contract.ts", "types.ts", "runtime-contract.json"];
+const PLUGIN_SOURCES = ["index.ts", "compaction-recovery.ts", "memory-tool-chrome.ts", "memory-tool-tsp.tsx", "private-redaction.ts", "runtime-contract.ts", "types.ts", "runtime-contract.json"];
 
 // Stamped into every stub so a test can prove none of them ever reached the real node_modules.
 export const RUNTIME_STUB_MARKER = "engram-pi test runtime stub";
@@ -65,12 +65,29 @@ export const clock = {
   await mkdir(join(modules, "@oh-my-pi", "pi-tui"), { recursive: true });
   await writeFile(
     join(modules, "@oh-my-pi", "pi-tui", "package.json"),
-    JSON.stringify({ type: "module", exports: { "./text/width": "./width.js" } }),
+    // Bun's dev JSX runtime imports `jsx-dev-runtime`; both subpaths share one stub.
+    JSON.stringify({ type: "module", exports: { ".": "./index.js", "./jsx-runtime": "./jsx-runtime.js", "./jsx-dev-runtime": "./jsx-runtime.js", "./text/width": "./width.js" } }),
   );
   await writeFile(
     join(modules, "@oh-my-pi", "pi-tui", "width.js"),
     `// ${RUNTIME_STUB_MARKER}
 export function wrap(text) { return text === "" ? [] : text.split("\\n"); }
+`,
+  );
+  await writeFile(
+    join(modules, "@oh-my-pi", "pi-tui", "index.js"),
+    `// ${RUNTIME_STUB_MARKER}
+// A sandbox host never renders natively, so the node renderers are never chosen.
+export function nativeRendering() { return false; }
+`,
+  );
+  await writeFile(
+    join(modules, "@oh-my-pi", "pi-tui", "jsx-runtime.js"),
+    `// ${RUNTIME_STUB_MARKER}
+export function Fragment(props) { return props.children; }
+export function jsx(type, props, key) { return { kind: typeof type === "string" ? type : "component", props, key }; }
+export const jsxs = jsx;
+export const jsxDEV = jsx;
 `,
   );
 

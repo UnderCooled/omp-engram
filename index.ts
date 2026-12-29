@@ -11,10 +11,12 @@ import { existsSync, readFileSync, writeSync } from "node:fs";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { basename, dirname, resolve } from "node:path";
 import type { BeforeAgentStartEvent, ExtensionAPI, InputEvent } from "@oh-my-pi/pi-coding-agent";
+import { nativeRendering } from "@oh-my-pi/pi-tui";
 import { wrap } from "@oh-my-pi/pi-tui/text/width";
 import { Type } from "typebox";
 import { ArchiveOutcome, buildRecoveryNotice, extractCompactedSummary } from "./compaction-recovery.ts";
 import { compactResultStatus, humanToolName, renderCallText, renderResultText } from "./memory-tool-chrome.ts";
+import { renderCallNode, renderResultNode } from "./memory-tool-tsp.tsx";
 import { redactPrivateTags, redactUrlPath, redactValue } from "./private-redaction.ts";
 import { coreProfile, runtimeTools, runtimeContractIdentity, runtimeContractID, RuntimeContractMismatchError } from "./runtime-contract.ts";
 
@@ -2963,13 +2965,19 @@ function registerMemoryTools(pi: ExtensionAPI): () => void {
         }
         return executeMemoryTool(toolName, params as Record<string, unknown>, ctx as MemoryToolContext, signal, pi.appendEntry?.bind(pi));
       },
+      // Tern draws pi-tui nodes natively; a plain terminal keeps the rows text.
       renderCall(args) {
-        return textRows(renderCallText(toolName, args));
+        return nativeRendering() ? renderCallNode(toolName, args) : textRows(renderCallText(toolName, args));
       },
       renderResult(result, options) {
-        const rendered = renderResultText(toolName, result, { expanded: options.expanded, isPartial: options.isPartial, isError: result.isError === true });
+        const renderOptions = { expanded: options.expanded, isPartial: options.isPartial, isError: result.isError === true };
         const caller = toolName === "mem_doctor" ? (result.details as { data?: { caller_binding?: { status: string } } } | undefined)?.data?.caller_binding : undefined;
-        return textRows(caller && !options.expanded ? `Project checks: ${rendered}\nCaller binding: ${caller.status} (later writes not guaranteed)` : rendered);
+        const callerStatus = caller && !options.expanded ? caller.status : undefined;
+        if (nativeRendering()) {
+          return renderResultNode(toolName, result, renderOptions, callerStatus);
+        }
+        const rendered = renderResultText(toolName, result, renderOptions);
+        return textRows(callerStatus ? `Project checks: ${rendered}\nCaller binding: ${callerStatus} (later writes not guaranteed)` : rendered);
       },
     });
   }

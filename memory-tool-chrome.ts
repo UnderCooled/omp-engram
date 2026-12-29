@@ -161,13 +161,13 @@ export function renderCallText(toolName: string, args: Record<string, unknown> =
   return `🧠 ${humanToolName(toolName)}${arg ? ` ${arg}` : ""} …`;
 }
 
+// The result's whole text, without the status line: the expanded body both renderers show.
+export function resultBodyText(result: ToolResult | undefined): string {
+  return firstTextContent(result) || truncateText(JSON.stringify(resultData(result), null, 2), 2000);
+}
+
 export function renderResultText(toolName: string, result: ToolResult | undefined, options: ResultRenderOptions = {}): string {
   const status = compactResultStatus(toolName, result, options);
   if (!options.expanded || options.isPartial) return `↳ ${status}`;
-
-  const text = firstTextContent(result);
-  if (text) return `↳ ${status}\n\n${text}`;
-
-  const data = resultData(result);
-  return `↳ ${status}\n\n${truncateText(JSON.stringify(data, null, 2), 2000)}`;
+  return `↳ ${status}\n\n${resultBodyText(result)}`;
 }
