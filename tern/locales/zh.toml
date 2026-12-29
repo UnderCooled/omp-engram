@@ -1,0 +1,29 @@
+[scope]
+project = "当前项目"
+all = "全部"
+
+[time]
+just_now = "刚刚"
+minutes = "{count} 分钟前"
+hours = "{count} 小时前"
+days = "{count} 天前"
+
+[card]
+all_projects = "全部项目"
+earlier = "更早的记录"
+detail = "详情"
+project = "项目"
+type = "类型"
+saved = "保存"
+content = "内容"
+offline = "未运行"
+start = "启动"
+count = "{count} 条"
+
+[detail]
+project = "项目"
+type = "类型"
+scope = "作用域"
+topic = "主题键"
+saved = "保存"
+updated = "更新"

@@ -1,0 +1,69 @@
+{
+  "project": "omp-engram",
+  "total_observations": 428,
+  "observations": [
+    {
+      "id": 428,
+      "age_ms": 10800000,
+      "type": "architecture",
+      "scope": "project",
+      "topic_key": "engram/tern-widget",
+      "title": "Added the Tern widget: count, latest record, detail split",
+      "content": "**What**: Gave `omp-engram` a Tern plugin with three layers: the tool output renders as pi-tui nodes, the widget bar carries the brain icon with the observation count and the latest record's time, and the hover card lists the recent observations.\n\n**Why**: The user asked for Tern-side rendering, plus a status-bar entry that opens the memory.\n\n**Where**: `tern/window.luau`, `tern/host.luau`, `memory-tool-tsp.tsx`\n\n**Learned**: `tern.chrome.widget`'s render is a pure formatter, so the poll feeds state and `tern.chrome.refresh` re-renders."
+    },
+    {
+      "id": 427,
+      "age_ms": 14400000,
+      "type": "bugfix",
+      "scope": "project",
+      "topic_key": "engram/widget-scope-switch",
+      "title": "Fixed the scope switch: the guard lived in two places",
+      "content": "**What**: Hoisted the caller-binding guard in `renderResult` into one `callerStatus` binding, and fixed the scope switch, which scheduled its poll with `tern.timer` from an event handler where the timer never fires.\n\n**Why**: The tab followed the click but the counts never arrived.\n\n**Learned**: A `tern.timer` scheduled from `widget_action`, `focus` or `cwd` does not run. Call the work directly."
+    },
+    {
+      "id": 426,
+      "age_ms": 18000000,
+      "type": "discovery",
+      "scope": "project",
+      "topic_key": "engram/project-resolution",
+      "title": "Engram resolves a directory to a project by its Git remote",
+      "content": "**What**: The server maps a working directory to a project name through its Git remote, and only falls back to the directory's own name when there is no remote.\n\n**Why**: The widget sends `cwd=` and needs to know which name to expect back.\n\n**Learned**: A `cwd=` the server cannot resolve answers 400, and the widget falls back to reading every project."
+    },
+    {
+      "id": 425,
+      "age_ms": 93600000,
+      "type": "architecture",
+      "scope": "project",
+      "topic_key": "engram/widget-offline",
+      "title": "Added the widget's offline state and its Start button",
+      "content": "**What**: When no server answers, the widget bar reads `off` and the card offers a `Start` button that runs `engram run -d`.\n\n**Why**: A server that dies with the omp session that owned it leaves the widget with nothing to read.\n\n**Learned**: The widget reads over HTTP and never spawns a session-owned server of its own."
+    },
+    {
+      "id": 424,
+      "age_ms": 172800000,
+      "type": "decision",
+      "scope": "project",
+      "topic_key": "engram/record-card-fill",
+      "title": "Chose fill-3 over fill-2 for the record cards",
+      "content": "**What**: The record rows wear `--fill-3`, Tern's hovered-control wash, with a `--card-shadow` hairline ring and a 6px radius.\n\n**Why**: `--fill-2` did not read against the card's own glass; `--fill-3` is the first step that does.\n\n**Learned**: The margin matches the grid's column gap, so the rhythm stays even."
+    },
+    {
+      "id": 423,
+      "age_ms": 259200000,
+      "type": "pattern",
+      "scope": "project",
+      "topic_key": "engram/native-rendering",
+      "title": "Put the memory tool renderers behind nativeRendering()",
+      "content": "**What**: `renderCall` and `renderResult` choose between pi-tui nodes and text rows on `nativeRendering()`, so a plain terminal keeps the rows it had.\n\n**Why**: Tern draws nodes natively; a terminal cannot.\n\n**Learned**: The test sandbox stubs `nativeRendering()` to false, so the node renderers never load there."
+    },
+    {
+      "id": 422,
+      "age_ms": 777600000,
+      "type": "architecture",
+      "scope": "project",
+      "topic_key": "engram/plugin-split",
+      "title": "Split the engram plugin out of the monorepo",
+      "content": "**What**: `plugin/pi` became its own repository, `omp-engram`, so omp users do not install a Pi package or track upstream release notes for a host they are not running.\n\n**Why**: omp is a different host, and the four host differences are the whole migration.\n\n**Where**: `index.ts`, `runtime-contract.ts`, `memory-tool-chrome.ts`"
+    }
+  ]
+}

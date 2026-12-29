@@ -1,0 +1,13 @@
+widgets set engram/engram
+wait 3000
+wait 4000
+shot widget
+widgets card engram/engram
+wait 1500
+shot card
+click ".wgc-plugin-tabs button:nth-of-type(2)"
+wait 2500
+shot card-all
+click ".wgc-plugin-act"
+wait 2000
+shot detail

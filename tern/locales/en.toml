@@ -1,0 +1,29 @@
+[scope]
+project = "Project"
+all = "All"
+
+[time]
+just_now = "just now"
+minutes = "{count} min ago"
+hours = "{count} h ago"
+days = "{count} d ago"
+
+[card]
+all_projects = "All projects"
+earlier = "Earlier records"
+detail = "Details"
+project = "Project"
+type = "Type"
+saved = "Saved"
+content = "Content"
+offline = "Not running"
+start = "Start"
+count = "{count, plural, =0 {No records} one {# record} other {# records}}"
+
+[detail]
+project = "Project"
+type = "Type"
+scope = "Scope"
+topic = "Topic key"
+saved = "Saved"
+updated = "Updated"

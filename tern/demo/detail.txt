@@ -1,0 +1,8 @@
+# One record's detail pane, opened beside the focused pane.
+widgets set engram/engram
+wait 3000
+widgets card engram/engram
+wait 1500
+click ".wgc-plugin-act"
+wait 2000
+shot detail

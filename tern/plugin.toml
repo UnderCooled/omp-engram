@@ -1,0 +1,15 @@
+schema = 1
+id = "engram"
+name = "Engram"
+version = "0.1.0"
+description = "Engram memory in the widget bar: the observation count and the latest record."
+icon = "brain"
+host = "host.luau"
+window = "window.luau"
+locales = "locales"
+default_locale = "en"
+
+[[blocks]]
+id = "detail"
+title = "Engram detail"
+icon = "brain"

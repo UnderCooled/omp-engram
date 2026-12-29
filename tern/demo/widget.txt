@@ -1,0 +1,10 @@
+# The widget bar and its hover card, in both scopes.
+widgets set engram/engram
+wait 3000
+shot widget
+widgets card engram/engram
+wait 1500
+shot card
+click ".wgc-plugin-tabs button:nth-of-type(2)"
+wait 2500
+shot card-all
